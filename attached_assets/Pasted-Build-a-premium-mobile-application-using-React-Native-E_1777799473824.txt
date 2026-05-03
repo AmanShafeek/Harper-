@@ -1,0 +1,226 @@
+Build a premium mobile application using React Native (Expo) called **“WriteFlow”**, powered by the Harper grammar engine.
+
+---
+
+## 🧠 Core Concept
+
+WriteFlow is a **next-generation writing assistant** that combines:
+
+* Harper → grammar correction (offline, fast, private)
+* AI → rewriting, tone, clarity, creativity
+* UX → smooth, addictive writing experience
+
+This is NOT just a grammar app.
+
+This is:
+👉 “Grammarly + ChatGPT + Notion in one app”
+
+---
+
+## 🧱 Tech Stack
+
+Frontend:
+
+* React Native (Expo)
+* React Navigation
+* Zustand
+
+Core Engine:
+
+* Harper (Rust → WebAssembly integration)
+
+AI Layer:
+
+* OpenAI / local LLM (optional)
+
+Storage:
+
+* Local-first (SQLite / AsyncStorage)
+* Optional cloud sync
+
+---
+
+## 📱 Core Features
+
+### 1. Smart Writing Editor (🔥 CORE)
+
+* Rich text editor
+
+* Real-time grammar suggestions using Harper:
+
+  * Underlines errors
+  * Tap → suggestions
+
+* Works:
+
+  * Offline
+  * Instantly (no lag)
+
+---
+
+### 2. AI Rewrite Engine (🔥 DIFFERENTIATOR)
+
+User selects text → options:
+
+* ✨ Improve clarity
+* 🧠 Simplify
+* 💼 Professional tone
+* 😂 Casual tone
+* 📚 Academic rewrite
+
+---
+
+### 3. Tone Detector
+
+* Detect:
+
+  * Formal / informal
+  * Confident / weak
+  * Emotional tone
+
+* Show live feedback:
+  👉 “Your writing sounds uncertain”
+
+---
+
+### 4. Writing Score System
+
+* Score based on:
+
+  * Grammar
+  * Clarity
+  * Readability
+
+Gamify:
+
+* Daily streak
+* Improvement tracking
+
+---
+
+### 5. Real-Time Assistant (Floating AI)
+
+* Ask:
+
+  * “Make this better”
+  * “Fix grammar”
+  * “Summarize”
+
+---
+
+### 6. Multi-Platform Writing
+
+* Works in:
+
+  * Notes
+  * Email drafts
+  * Social posts
+
+---
+
+### 7. Privacy Mode (🔥 BIG USP)
+
+* Everything runs locally:
+
+  * Grammar → Harper
+  * Optional AI → local model
+
+Show badge:
+👉 “Your data never leaves your device”
+
+---
+
+### 8. Learning Mode
+
+* Explain mistakes:
+
+  * “Why this is wrong”
+* Helps users improve English
+
+---
+
+### 9. Voice to Writing
+
+* Speak → auto transcription
+* AI cleans grammar
+
+---
+
+## 🧭 Navigation
+
+Bottom Tabs:
+
+* Editor
+* History
+* AI Tools
+* Insights
+* Profile
+
+---
+
+## 🎨 UI/UX
+
+* Clean minimal UI (like Notion)
+* Focus mode (distraction-free)
+* Smooth animations
+* Dark + light mode
+
+---
+
+## ⚙️ Integration with Harper
+
+* Compile Harper to WebAssembly
+* Use it as:
+
+  * Local grammar API
+* Flow:
+
+  * User types → send text → Harper → return suggestions
+
+---
+
+## ⚙️ Backend (Optional)
+
+* AI rewriting API
+* User sync
+* Document storage
+
+---
+
+## 🔐 Privacy & Security
+
+* Local-first architecture
+* Optional cloud sync
+* Clear permission controls
+
+---
+
+## 🚀 Advanced Features
+
+* Browser keyboard integration (like Grammarly mobile)
+* Plugin system (Notion / Google Docs)
+* Team collaboration
+* Writing templates
+
+---
+
+## 📦 Deliverables
+
+* Fully working mobile app
+* Harper integrated as grammar engine
+* AI rewrite system
+* Smooth UX
+
+---
+
+## 💡 Goal
+
+This should feel like:
+
+👉 “Grammarly… but faster, private, smarter, and cooler”
+
+Something users:
+
+* Use daily
+* Trust with personal writing
+* Prefer over cloud-based tools

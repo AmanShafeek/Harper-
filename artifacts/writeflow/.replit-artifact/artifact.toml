@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "WriteFlow"
+version = "1.0.0"
+id = "artifacts/writeflow"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 25582
+
+[services.development]
+run = "pnpm --filter @workspace/writeflow run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/writeflow", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/writeflow", "run", "serve" ]
+
+[services.env]
+PORT = "25582"
+BASE_PATH = "/"

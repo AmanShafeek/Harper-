@@ -1,0 +1,854 @@
+Design and build the complete UI/UX of a premium mobile writing 
+assistant app called "WRITEFLOW" using React Native (Expo).
+
+This is a pixel-perfect, production-grade mobile app UI.
+Think: Grammarly meets Notion meets Linear — but more beautiful 
+than all three.
+
+Reference apps for aesthetic inspiration:
+- Linear (clean, fast, dark-first UI)
+- Craft (beautiful document editor on iOS)
+- Bear Notes (typography-obsessed writing app)
+- Superhuman (premium feel, keyboard-first interactions)
+
+=============================================================
+🎨 DESIGN SYSTEM — BUILD THIS FIRST
+=============================================================
+
+Create a design tokens file: src/theme/tokens.ts
+
+Color Palette (support both light and dark mode):
+
+DARK MODE (default):
+  bg: {
+    primary:     '#0C0C0F',   // True deep black base
+    secondary:   '#141418',   // Card backgrounds
+    elevated:    '#1C1C22',   // Modal, popover surfaces
+    overlay:     '#242430',   // Dropdown, tooltip
+    invert:      '#F0F0F5',   // For dark-on-light elements
+  }
+  
+  border: {
+    subtle:      'rgba(255,255,255,0.06)',
+    default:     'rgba(255,255,255,0.1)',
+    strong:      'rgba(255,255,255,0.18)',
+    focus:       '#7C6AF7',   // Accent border on focus
+  }
+  
+  text: {
+    primary:     '#F2F2F7',   // Main content
+    secondary:   '#8E8EA0',   // Labels, metadata
+    muted:       '#4A4A5E',   // Placeholders, disabled
+    invert:      '#0C0C0F',   // Text on light backgrounds
+    accent:      '#7C6AF7',   // Purple accent text
+  }
+  
+  accent: {
+    purple:      '#7C6AF7',   // Primary brand color
+    purpleLight: '#9D8FF9',   // Hover/lighter variant
+    purpleDim:   'rgba(124,106,247,0.15)', // Subtle highlight
+    blue:        '#4A9EFF',   // Info, links
+    green:       '#34D399',   // Success, good score
+    amber:       '#FBBF24',   // Warning, medium score
+    red:         '#F87171',   // Error, bad score
+    pink:        '#F472B6',   // Emotional tone indicator
+  }
+  
+  grammar: {
+    errorUnderline:   '#F87171',  // Red squiggle
+    warningUnderline: '#FBBF24',  // Yellow squiggle
+    styleUnderline:   '#7C6AF7',  // Purple squiggle (style)
+    infoUnderline:    '#4A9EFF',  // Blue squiggle (info)
+  }
+
+LIGHT MODE:
+  bg: {
+    primary:     '#FAFAFA',
+    secondary:   '#F4F4F8',
+    elevated:    '#FFFFFF',
+    overlay:     '#ECECF2',
+    invert:      '#141418',
+  }
+  // (invert all text/border values accordingly)
+
+Typography:
+  Import from Google Fonts via @expo-google-fonts:
+
+  fonts: {
+    display:   'Fraunces_700Bold',       // Serif for hero text, logo
+    heading:   'GeneralSans_600SemiBold', // Section headings
+    body:      'GeneralSans_400Regular',  // UI text, labels
+    bodyMed:   'GeneralSans_500Medium',   // Emphasized body
+    editor:    'Lora_400Regular',         // The writing editor font
+    editorIt:  'Lora_400Regular_Italic',  // For italic in editor
+    mono:      'JetBrainsMono_400Regular',// Scores, stats
+  }
+  
+  scale: {
+    xs:   11,
+    sm:   13,
+    base: 15,
+    md:   17,
+    lg:   20,
+    xl:   24,
+    2xl:  30,
+    3xl:  38,
+  }
+  
+  lineHeight: {
+    tight:  1.2,
+    normal: 1.5,
+    loose:  1.8,   // Editor line height — feels like writing on paper
+  }
+
+Spacing (8pt grid system):
+  spacing: { 1:4, 2:8, 3:12, 4:16, 5:20, 6:24, 8:32, 10:40, 12:48, 16:64 }
+
+Border Radius:
+  radius: { sm:8, md:12, lg:16, xl:20, 2xl:28, full:9999 }
+
+Shadows (iOS + Android):
+  shadow: {
+    sm: { shadowColor:'#000', shadowOpacity:0.12, shadowRadius:8, elevation:2 }
+    md: { shadowColor:'#000', shadowOpacity:0.18, shadowRadius:16, elevation:4 }
+    lg: { shadowColor:'#000', shadowOpacity:0.25, shadowRadius:32, elevation:8 }
+    glow: { shadowColor:'#7C6AF7', shadowOpacity:0.35, shadowRadius:20, elevation:6 }
+  }
+
+Animation presets (React Native Reanimated + Moti):
+  spring: {
+    snappy:   { damping:20, stiffness:300 },
+    bouncy:   { damping:14, stiffness:200 },
+    gentle:   { damping:25, stiffness:180 },
+    slow:     { damping:30, stiffness:120 },
+  }
+  timing: {
+    instant:  100,
+    fast:     200,
+    normal:   300,
+    slow:     500,
+  }
+
+=============================================================
+🧱 COMPONENT LIBRARY — BUILD ALL OF THESE
+=============================================================
+
+Build these in src/components/ui/:
+
+1. BUTTON (Button.tsx)
+   Variants: primary | secondary | ghost | danger | success
+   Sizes: sm | md | lg
+   States: default | loading | disabled
+   
+   Primary style:
+   - Background: linear gradient — '#7C6AF7' → '#5B4FE8'
+   - Border radius: full (pill shape)
+   - Text: white, GeneralSans_600SemiBold, 15px
+   - Padding: 14px vertical, 24px horizontal (for md)
+   - Shadow: glow shadow using accent.purple
+   - Press animation: scale to 0.96 with spring.snappy
+   - Loading state: spinner replaces label, same width maintained
+   
+   Ghost style:
+   - Background: transparent
+   - Border: 1px solid border.default
+   - On press: background becomes bg.elevated
+
+2. CARD (Card.tsx)
+   - Background: bg.secondary
+   - Border: 1px solid border.subtle
+   - Border radius: radius.xl
+   - Padding: spacing.5
+   - Shadow: shadow.sm
+   - Prop: glowing?: boolean → adds purple glow border on focus
+
+3. BADGE (Badge.tsx)
+   Colors: purple | blue | green | amber | red | neutral
+   - Small pill: 6px vertical, 10px horizontal padding
+   - Font: GeneralSans_500Medium, 11px
+   - Background: color at 15% opacity, text at full color
+
+4. SCORE RING (ScoreRing.tsx)
+   - Circular progress using react-native-svg
+   - Outer ring: 80px diameter
+   - Track: bg.overlay, stroke-width 6
+   - Progress stroke: 
+     * 80-100: accent.green
+     * 60-79:  accent.amber  
+     * 0-59:   accent.red
+   - Center: score number in mono font, 20px bold
+   - Sub-label: "Score" in text.muted, 10px
+   - Animate progress from 0 on mount using Reanimated
+
+5. GRAMMAR UNDERLINE (GrammarUnderline.tsx)
+   - Custom Text component that renders squiggly underlines
+   - Uses SVG wavy line under flagged words
+   - Colors based on error type (grammar/style/warning/info)
+   - Tap → opens suggestion bottom sheet
+   - The word gently highlights on tap before sheet opens
+
+6. SUGGESTION CHIP (SuggestionChip.tsx)
+   - Rounded pill, bg.elevated with border
+   - Shows suggested replacement text
+   - Tap animation: green flash → text replaced in editor
+   - Shows "✓ Applied" toast on apply
+
+7. TONE INDICATOR (ToneIndicator.tsx)
+   - Horizontal bar showing tone spectrum
+   - Left: "Formal" | Right: "Casual"
+   - Animated thumb indicator slides to detected position
+   - Color shifts from blue (formal) to orange (casual)
+   - Below: small text label e.g. "Professional" or "Conversational"
+
+8. FLOATING AI BUTTON (FloatingAI.tsx)
+   - 56px circle, fixed bottom-right position
+   - Background: purple gradient with shimmer animation
+   - Icon: sparkle/stars icon in white
+   - Breathing animation: subtle scale pulse (1.0 → 1.05 → 1.0, 3s loop)
+   - On long press: expands into quick action wheel (4 options)
+   - Quick actions fan out with staggered spring animation
+
+9. PRIVACY BADGE (PrivacyBadge.tsx)
+   - Small pill in top area of editor
+   - Icon: lock icon (green)
+   - Text: "Private • Offline"
+   - Background: dark green at 10% opacity
+   - Subtle pulse animation on lock icon
+
+10. STREAK BADGE (StreakBadge.tsx)
+    - Fire emoji + number
+    - Glowing amber background when streak > 0
+    - Bounces when streak increases
+    - Shows "🔥 7 day streak" text
+
+=============================================================
+📱 SCREEN 1: ONBOARDING (3 screens)
+=============================================================
+
+Screen 1/3 — Welcome:
+- Full bleed dark background with animated gradient mesh
+  (slow-moving blobs: purple, blue, deep violet)
+- Center: Large "W" logomark in Fraunces_700Bold, 64px, white
+  with subtle shimmer animation (left-to-right shine every 4s)
+- Below logo: "WriteFlow" in Fraunces_700Bold, 38px
+- Tagline: "Write with confidence." in Lora_400Regular_Italic, 
+  18px, text.secondary — fades in 0.5s after logo
+- Bottom card slides up from bottom (spring animation):
+  * "The writing assistant that respects your privacy"
+  * 3 feature pills in a row:
+    - 🔒 Offline-first
+    - ⚡ Instant corrections  
+    - 🧠 AI-powered rewrites
+  * "Get started" primary button
+  * "Already have an account? Sign in" ghost link below
+
+Screen 2/3 — Editor Preview:
+- Phone mockup frame showing editor UI
+- Animated demo: text appears as if being typed, then
+  grammar suggestion appears (red underline on a word),
+  then a green correction bubble pops in
+- Header: "Grammar that never slows you down"
+- Sub: "Harper runs entirely on your device. No internet needed."
+- Progress dots at bottom: ● ○ ○
+- "Next" button
+
+Screen 3/3 — Personalize:
+- "What do you write?" (choose all that apply)
+  Grid of 6 cards (2 columns × 3 rows):
+  * ✉️ Emails
+  * 📝 Notes & Journals
+  * 📖 Essays & Reports
+  * 💼 Professional Docs
+  * 📱 Social Media
+  * 🎨 Creative Writing
+  Each card: icon, label, border highlights purple when selected
+- "How would you describe your English?"
+  Segmented control: Beginner | Intermediate | Advanced
+- "Continue" primary button
+
+=============================================================
+📱 SCREEN 2: HOME / DASHBOARD
+=============================================================
+
+Header area:
+- Top: "Good morning, Alex 👋" in GeneralSans_600SemiBold 22px
+- Sub: Today's date in text.secondary
+- Right: Profile avatar (24px circle) + notification bell icon
+
+Stats row (3 cards in horizontal scroll):
+  Card 1 — Writing Streak:
+  - Big fire emoji + "7" in 32px mono font
+  - "Day streak" label below
+  - Subtle amber glow on card border
+  
+  Card 2 — Words Today:
+  - "1,247" in 32px mono font  
+  - Small sparkline graph below (last 7 days)
+  - "words written" label
+  
+  Card 3 — Writing Score:
+  - ScoreRing component, score: 84
+  - "Your avg score" label below
+
+Recent Documents section:
+- Section header: "Recent" with "See all" link right-aligned
+- Document cards (vertical list):
+  Each card shows:
+  * Document icon (color-coded by type: email=blue, essay=green, etc.)
+  * Document title in GeneralSans_500Medium, 15px
+  * Preview snippet: first line in text.secondary, 13px, 2 lines max
+  * Bottom row: word count + last edited timestamp + score badge
+  * Swipe left: delete (red) | duplicate (blue) actions revealed
+  * Press animation: slight scale down (0.98) while pressed
+
+"Start Writing" prominent CTA:
+- Full-width card with gradient background
+- Large ✍️ icon
+- "New Document" text
+- Tap → new document opens with slide-up + fade animation
+
+Today's Writing Tip (card at bottom):
+- Harper tip of the day
+- Example: "💡 Avoid starting sentences with 'There is' or 'There are' — it weakens your prose."
+- Dismiss button (×)
+- Cards cycle daily
+
+=============================================================
+📱 SCREEN 3: THE EDITOR (🔥 MOST IMPORTANT SCREEN)
+=============================================================
+
+This is the heart of the app. Make it feel like the best 
+writing app on the App Store.
+
+Top Bar:
+- Back arrow (←) left
+- Document title (editable, taps to rename inline)
+- Right side: row of icons:
+  * PrivacyBadge component (lock icon, "Private")
+  * Score ring (compact, 32px, shows current score)
+  * "⋯" more options menu
+
+Writing Score Bar (just below top bar, collapsible):
+- Thin horizontal bar showing 4 sub-scores:
+  * Grammar  ████░░  78
+  * Clarity  ██████  92
+  * Style    ███░░░  61
+  * Reading  █████░  84
+- Colored segment bars, each with score label
+- Tap bar → expands into full ScorePanel
+
+EDITOR CANVAS:
+- Background: bg.primary (pure dark, feels like a blank page at night)
+- Content padding: 20px horizontal, 16px top
+- Font: Lora_400Regular, 17px, lineHeight 1.8
+- Letter spacing: 0.2
+- Color: text.primary
+- Cursor: accent.purple colored blinking cursor
+- Placeholder text: "Begin writing..." in Lora_400Regular_Italic, 
+  text.muted, 17px
+
+Word/sentence rendering with grammar integration:
+- Words with errors render with colored underlines beneath them
+  (using GrammarUnderline component)
+- The underlines are wavy SVG lines, NOT the default underline style
+- Error types and colors:
+  * Grammar error → red wavy line
+  * Style suggestion → purple dotted line
+  * Clarity issue → blue dotted line
+  * Warning → amber wavy line
+
+Grammar Suggestion Bottom Sheet:
+- Triggered by tapping an underlined word
+- Slides up from bottom with spring animation
+- Handle bar at top (drag to dismiss)
+- Content:
+  * Error type badge (e.g., "Grammar Error" in red badge)
+  * Header: The problematic phrase in 17px, Lora
+  * Explanation: "Why this is wrong" in text.secondary, 14px
+  * Divider
+  * Suggestions row: scrollable horizontal chips
+    (SuggestionChip components)
+  * "Ignore once" | "Ignore always" ghost buttons row
+  * Learning tip (collapsible):
+    "📚 Did you know?" section explaining the grammar rule
+
+Format Toolbar (appears above keyboard when typing):
+- Horizontal scrolling toolbar, bg.elevated with border
+- Tools: B | I | _ | H1 | H2 | • list | 1. list | " quote | — | 🔗
+- Each tool: 36px touchable, icon in text.secondary
+- Active tool: accent.purple icon + bg.purpleDim background
+
+Bottom Status Bar:
+- Word count: "342 words"
+- Reading time: "~2 min read"
+- Session time: "Writing for 12 min"
+- All in text.muted, 11px, mono font
+
+Focus Mode:
+- Toggle via ⋯ menu
+- When active:
+  * Hide top bar (slides up and out)
+  * Hide format toolbar
+  * Fade edges of screen (top and bottom gradient vignette)
+  * Only the text is visible
+  * Single-tap anywhere brings back UI
+  * Editor font becomes slightly larger (19px)
+
+=============================================================
+📱 SCREEN 4: AI TOOLS PANEL
+=============================================================
+
+This panel opens as a bottom sheet or side panel.
+Triggered by:
+a) Floating AI button (56px purple circle, bottom right of editor)
+b) Selecting text → "AI" option in context menu
+
+If text is selected → shows "Selected: [preview of text...]" banner
+
+AI Action Cards (beautiful grid layout, 2 columns):
+
+  Row 1:
+  ┌─────────────────┐  ┌─────────────────┐
+  │ ✨ Improve      │  │ 🧠 Simplify     │
+  │ Clarity         │  │ Language        │
+  │                 │  │                 │
+  │ Make it cleaner │  │ Easier to read  │
+  └─────────────────┘  └─────────────────┘
+  
+  Row 2:
+  ┌─────────────────┐  ┌─────────────────┐
+  │ 💼 Professional │  │ 😊 Casual Tone  │
+  │ Tone            │  │                 │
+  │                 │  │                 │
+  │ Formal & polished│ │ Friendly & warm │
+  └─────────────────┘  └─────────────────┘
+  
+  Row 3:
+  ┌─────────────────┐  ┌─────────────────┐
+  │ 📚 Academic     │  │ ⚡ Shorten      │
+  │ Style           │  │ It              │
+  │                 │  │                 │
+  │ Scholarly voice │  │ Be concise      │
+  └─────────────────┘  └─────────────────┘
+  
+  Row 4 (full width):
+  ┌───────────────────────────────────────┐
+  │ 💬 Ask AI anything...                 │
+  │ Text input field with send button →   │
+  └───────────────────────────────────────┘
+
+Each card:
+- bg.secondary background
+- Rounded corners (radius.xl)
+- Large emoji icon (28px)
+- Title in GeneralSans_600SemiBold, 14px
+- Subtitle in text.secondary, 12px
+- Left accent bar in category color (1 color per row)
+- Press: slight scale and color highlight
+
+AI Result View:
+After tapping an action:
+- Loading state: 3 animated dots pulsing in accent.purple
+- Text streams in word by word (typewriter effect, 30ms per word)
+- Once complete, shows 3 buttons:
+  * ✓ Apply  (green, full width)
+  * ↺ Retry  (ghost, smaller)
+  * × Cancel (ghost, smaller)
+- Side by side diff view (toggleable):
+  * Left: original text (strikethrough red for removed words)
+  * Right: new text (green highlight for added words)
+
+=============================================================
+📱 SCREEN 5: TONE DETECTOR + WRITING INSIGHTS
+=============================================================
+
+Top: Animated tone visualization:
+- Horizontal spectrum bar (full width)
+  Left: "Formal" | Center: "Neutral" | Right: "Casual"
+- Sliding thumb indicator with spring animation
+- Color gradient: deep blue → gray → warm orange
+- Current label centered above: 
+  Big text "Professional" in GeneralSans_600SemiBold 24px
+
+Tone breakdown cards (2x2 grid):
+  ┌──────────────────┐  ┌──────────────────┐
+  │ Confidence       │  │ Emotion          │
+  │ ████████░░  82%  │  │ ██░░░░░░░░  22%  │
+  │ 💪 Strong voice  │  │ 😐 Neutral       │
+  └──────────────────┘  └──────────────────┘
+  ┌──────────────────┐  ┌──────────────────┐
+  │ Clarity          │  │ Urgency          │
+  │ ██████░░░░  60%  │  │ ████░░░░░░  40%  │
+  │ 👍 Decent        │  │ 🕐 Moderate      │
+  └──────────────────┘  └──────────────────┘
+
+Readability Section:
+- Title: "Readability"
+- Large card showing:
+  * "Grade 9" in big mono font
+  * Flesch-Kincaid score
+  * Progress bar showing complexity (simple ↔ complex)
+  * Comparison: "Similar to New York Times articles"
+
+Sentence Analysis:
+- List of flagged sentences:
+  * 🔴 "This is a very long and potentially confusing sentence..."
+     Reason: "Too long — try splitting into two sentences"
+  * 🟡 "There are many ways to approach this problem."
+     Reason: "Weak construction — consider rewording"
+  * 🟢 "The solution works efficiently." 
+     Reason: "Great! Clear and direct."
+  Each row has colored left border and tap to jump to that 
+  sentence in the editor
+
+=============================================================
+📱 SCREEN 6: HISTORY + DOCUMENTS
+=============================================================
+
+Header: Large "Documents" title with search icon
+Search bar (expandable, animates in from right):
+- bg.elevated, rounded full
+- Magnifier icon left, clear button right when typing
+
+Filter tabs (horizontal scroll, pill buttons):
+All | Essays | Emails | Notes | Social | Drafts
+
+Document Grid (switchable between list and grid views):
+
+LIST VIEW:
+Each row:
+- Color-coded left border (by doc type)
+- Title (one line, ellipsis overflow)
+- Preview snippet (2 lines)
+- Bottom: word count + score ring (24px compact) + date
+- Swipe left: Delete | Archive | Duplicate
+
+GRID VIEW (2 columns):
+Each card:
+- Colored header band (3/8 of card height) with doc type icon
+- Title in body below
+- Score ring bottom right
+- Date bottom left
+
+Empty state (no documents yet):
+- Centered illustration: gentle animated pencil drawing a line
+- "No documents yet"
+- "Start writing" button
+
+=============================================================
+📱 SCREEN 7: LEARNING MODE (Mistake Explainer)
+=============================================================
+
+This screen appears when user taps "Learn More" on a grammar suggestion.
+
+Full-screen modal with:
+
+Top: Breadcrumb — "Grammar Rules > Subject-Verb Agreement"
+
+Hero section:
+- The incorrect sentence displayed in large Lora font
+- The specific error word has a red highlight
+- Below: "→" arrow → corrected version in green
+
+Explanation card:
+- Title: "Why this is wrong"
+- Clear explanation in plain English, 15px body text
+- Example box (bg.overlay):
+  ✗ Wrong:  "She don't know the answer."
+  ✓ Right:  "She doesn't know the answer."
+
+Rule card:
+- "The Rule" section header
+- Short, simple explanation of the grammatical rule
+- Visual diagram if applicable (e.g., subject/verb relationship)
+
+Similar Examples section:
+- 3 more examples of the same error type
+- Each toggleable to show "wrong → right"
+
+Bottom: 
+- "Got it! 👍" button (marks this rule as learned)
+- Progress tracker: "You've learned 12/50 common grammar rules"
+- Mini achievement: if this rule was mastered → animated badge appears
+
+=============================================================
+📱 SCREEN 8: PROFILE + STATS
+=============================================================
+
+Header card (full-width, gradient bg):
+- Avatar: large circle, 72px, initials with accent.purple bg
+- Username: "Alex Chen"
+- Tagline: "Intermediate Writer"
+- Level progress bar: "Level 7 — 2,340 / 3,000 XP"
+
+Stats grid (2x3):
+  Total Words  |  Avg Score
+  12,450       |  81/100
+  ─────────────────────────
+  Day Streak   |  Docs Created  
+  🔥 7         |  23
+  ─────────────────────────
+  Errors Fixed |  AI Rewrites
+  847          |  34
+
+Weekly activity chart:
+- Bar chart (7 bars for Mon-Sun)
+- Each bar colored by score quality (green/amber/red)
+- Bar height = word count
+- Hover/press: shows exact words + score for that day
+
+Achievements section:
+- Horizontal scroll of badge cards:
+  * 🔥 "7-Day Streak" (earned, glowing amber)
+  * 📝 "First 1,000 words" (earned, green)
+  * 💎 "Grammar Master" (earned, purple)
+  * 🎯 "Perfect Score" (locked, gray)
+  * 🚀 "30-Day Streak" (locked, gray with progress)
+  Each badge: circular with icon + title + locked/unlocked state
+
+Settings section (list items):
+  ⚙️ Writing Preferences
+  🎨 Appearance (Dark / Light / System)
+  🔔 Notifications
+  🧠 AI Settings (API key, model choice)
+  🔒 Privacy Settings
+  📊 Harper Engine Status
+  ❓ Help & Feedback
+  ← Sign Out
+
+=============================================================
+🎭 ANIMATIONS & MICRO-INTERACTIONS — CRITICAL
+=============================================================
+
+Implement ALL of these precisely:
+
+1. SCREEN TRANSITIONS
+   - Shared element transition: document card expands into editor
+   - Editor fade-in with slight upward slide (translateY: 20 → 0)
+   - Back gesture: iOS-style swipe with velocity-matched rubber band
+
+2. GRAMMAR SUGGESTION APPEARANCE
+   - When Harper finds an error while typing:
+     * The underline animates in left-to-right (SVG stroke-dasharray 
+       animation over 300ms)
+     * No layout shift — underline appears under existing text
+   - Suggestion bottom sheet: spring-based slide from bottom
+   - SuggestionChip entrance: staggered scale-in (50ms between each)
+
+3. AI STREAMING TEXT
+   - Words appear one by one with subtle fade-in (opacity 0→1, 80ms each)
+   - Cursor blinks at end of streaming text
+   - Progress indicator: thin purple line at top of AI result card 
+     that fills left to right during API call
+
+4. SCORE RING ANIMATION
+   - On document open: progress ring animates from 0 to actual value
+   - Duration: 800ms, easing: cubic-bezier(0.34, 1.56, 0.64, 1) (spring feel)
+   - When score improves: ring flashes green briefly
+
+5. FLOATING AI BUTTON
+   - Idle: breathing pulse (scale 1.0 → 1.04, 2.5s loop, ease-in-out)
+   - On press: burst of 4 particle dots scatter outward then fade
+
+6. STREAK INCREASE
+   - Number increments with counting animation
+   - Fire emoji bounces (scale 1 → 1.3 → 1, spring.bouncy)
+   - Confetti burst: 12 small colored dots scatter from badge
+
+7. TONE BAR THUMB
+   - Slides with spring physics when tone changes
+   - Leaves a brief "ghost" at previous position that fades out
+
+8. DOCUMENT CARD PRESS
+   - Scale to 0.97 instantly (timing.instant)
+   - Shadow reduces on press
+   - Release: spring back to 1.0
+
+9. SUCCESS TOAST
+   - Slides down from top, bg.elevated with green left border
+   - "✓ Correction applied" text
+   - Auto-dismisses after 2.5s with fade + slide-up
+   - Multiple toasts stack vertically with spacing
+
+10. KEYBOARD DISMISS
+    - When keyboard hides: format toolbar slides down smoothly
+    - Score bar collapses if it was open
+    - Smooth layout animation, no jump
+
+=============================================================
+📐 BOTTOM NAVIGATION BAR
+=============================================================
+
+5 tabs: Editor | History | AI Tools | Insights | Profile
+
+Design:
+- Background: bg.secondary with subtle top border
+- Height: 80px (includes safe area inset)
+- Tab item: icon (24px) + label (10px) stacked
+- Active: accent.purple icon + label, purple underline indicator
+  (animated, slides between tabs with spring)
+- Inactive: text.muted icon + label
+- Center tab (AI Tools): 
+  * Elevated purple circle button (56px, like a FAB)
+  * Positioned to break above nav bar by 16px
+  * Sparkle icon, white
+  * Subtle glow shadow
+
+Active tab indicator:
+- NOT a highlight on the whole tab
+- Instead: a small pill (28px × 3px) in accent.purple appears
+  above the active icon
+- Slides between tabs using Reanimated shared value + layout animation
+
+=============================================================
+⚙️ HARPER INTEGRATION UI
+=============================================================
+
+Show Harper status visibly to build user trust:
+
+Status indicator (in editor top bar):
+- Tiny green pulsing dot + "Harper active" text when engine is loaded
+- Shows "Loading grammar engine..." with progress bar on first load
+- If engine fails: yellow dot + "Grammar checking paused"
+
+Harper onboarding explanation (first time in editor):
+- Tooltip bubble appears pointing to PrivacyBadge:
+  "Grammar checking happens 100% on your device using Harper.
+   Your words are never sent to any server."
+- "Got it" dismiss button
+
+Settings > Harper Engine Status page:
+- Harper version number
+- "Grammar rules loaded: 127 rules"
+- Response time: "~4ms average" 
+- "Harper is open-source, built by Automattic"
+- Link to harper.js docs
+
+=============================================================
+🌙 DARK / LIGHT MODE SWITCHING
+=============================================================
+
+- Detect system preference on launch
+- Animated transition when toggling:
+  * White/black overlay flashes briefly (opacity 0 → 0.15 → 0)
+  * All colors transition over 400ms
+  * Timing function: ease-in-out
+- Setting persisted in AsyncStorage
+- Sun/moon icon in Profile settings with instant toggle
+
+=============================================================
+📦 PACKAGES TO INSTALL AND USE
+=============================================================
+
+Core:
+  expo, react-native, typescript
+
+Navigation:
+  @react-navigation/native
+  @react-navigation/bottom-tabs
+  @react-navigation/stack
+  react-native-screens
+  react-native-safe-area-context
+
+Animations:
+  react-native-reanimated
+  moti
+  react-native-gesture-handler
+
+UI:
+  react-native-svg (for grammar underlines, score rings)
+  @expo-google-fonts/lora
+  @expo-google-fonts/jetbrains-mono
+
+State:
+  zustand
+  @tanstack/react-query
+
+Storage:
+  expo-sqlite
+  @react-native-async-storage/async-storage
+
+Editor:
+  react-native-pell-rich-editor (base rich text)
+  OR build custom TextInput-based editor with grammar overlay
+
+Grammar:
+  harper.js (npm install harper.js)
+  Use in a Web Worker or background thread to avoid blocking UI
+
+AI:
+  openai (npm install openai)
+  expo-speech (for voice input)
+
+Utilities:
+  date-fns
+  lodash.debounce (debounce Harper calls, 300ms)
+  expo-haptics (for satisfying haptic feedback on corrections)
+  expo-clipboard
+
+=============================================================
+🚀 BUILD ORDER
+=============================================================
+
+Build in this exact sequence:
+
+1.  Set up Expo project with TypeScript + all dependencies
+2.  Build design tokens file (all colors, fonts, spacing)
+3.  Build all base UI components (Button, Card, Badge, etc.)
+4.  Build navigation structure (bottom tabs + stack navigators)
+5.  Build Onboarding screens (3 steps)
+6.  Build Home/Dashboard screen with mock data
+7.  Build the Editor screen (basic TextInput first)
+8.  Add format toolbar + document title editing
+9.  Integrate harper.js — show underlines for errors
+10. Build Grammar Suggestion bottom sheet
+11. Build AI Tools panel with action cards
+12. Build mock AI streaming text result UI
+13. Build Tone Detector screen
+14. Build Writing Score components (ScoreRing, score bar)
+15. Build History/Documents screen with list + grid views
+16. Build Profile + Stats screen
+17. Build Learning Mode modal
+18. Add all animations (Reanimated, Moti)
+19. Implement dark/light mode with smooth transition
+20. Add haptic feedback (expo-haptics) to all key interactions
+21. Polish: loading states, empty states, error states
+22. Add the Floating AI button with quick action wheel
+
+=============================================================
+💎 PREMIUM DETAILS — NON-NEGOTIABLE
+=============================================================
+
+Every single one of these must be implemented:
+
+- Haptic feedback on: grammar correction applied (light impact), 
+  AI rewrite applied (medium impact), score improvement 
+  (success notification haptic), streak increase (heavy impact)
+
+- Keyboard sounds: optional soft typewriter click on keypress
+  (using expo-av, very subtle, off by default)
+
+- Long press any word → context menu:
+  * Look up definition
+  * Find synonyms (shown as chips)
+  * Ask AI about this word
+  * Highlight / annotate
+
+- Document auto-save: every 2 seconds of inactivity
+  Subtle "Saved" fade-in + fade-out text in top bar
+
+- Pull-to-refresh on History screen: bouncy spring animation 
+  with custom refresh indicator (animated pen icon drawing a line)
+
+- Swipe up on editor → reveals document stats panel 
+  (word freq, sentence lengths histogram, top-used words cloud)
+
+- Shake phone → undo last grammar correction (with 
+  "Correction undone" toast)
+
+- The app icon: stylized "W" with a subtle gradient, 
+  designed to look premium on the iOS home screen
+
+Make this feel like a $10/month app that users would be 
+embarrassed to uninstall. Every tap, every animation, every 
+typographic choice should communicate: "This was made with love."
