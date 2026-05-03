@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GrammarSheet } from '@/components/editor/GrammarSheet';
+import { ExportSheet } from '@/components/editor/ExportSheet';
 import { FloatingAI } from '@/components/editor/FloatingAI';
 import { FormatToolbar } from '@/components/editor/FormatToolbar';
 import { ScoreRing } from '@/components/ui/ScoreRing';
@@ -38,6 +39,7 @@ export default function EditorScreen() {
   const [aiSheetOpen, setAISheetOpen] = useState(false);
   const [scoreExpanded, setScoreExpanded] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const [exportSheetOpen, setExportSheetOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | null>(null);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
@@ -163,7 +165,8 @@ export default function EditorScreen() {
           <TouchableOpacity
             onPress={() => {
               Alert.alert('Options', 'Document options', [
-                { text: 'Focus mode', onPress: () => setFocusMode(f => !f) },
+                { text: focusMode ? 'Exit Focus Mode' : 'Focus Mode', onPress: () => setFocusMode(f => !f) },
+                { text: 'Export / Share', onPress: () => setExportSheetOpen(true) },
                 { text: 'Cancel', style: 'cancel' },
               ]);
             }}
@@ -289,6 +292,16 @@ export default function EditorScreen() {
         onLearnMore={handleLearnMore}
         visible={grammarSheetOpen}
         onClose={() => setGrammarSheetOpen(false)}
+      />
+
+      {/* Export sheet */}
+      <ExportSheet
+        visible={exportSheetOpen}
+        onClose={() => setExportSheetOpen(false)}
+        title={title}
+        content={content}
+        wordCount={wordCount}
+        score={scores.overall}
       />
 
       {/* Focus mode vignette */}
